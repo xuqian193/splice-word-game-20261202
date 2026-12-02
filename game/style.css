@@ -1,0 +1,453 @@
+/* SPLICE — forge / workshop theme.
+   Warm charcoal background, molten amber and orange accents,
+   steel-grey letter tiles, cream text. Large type throughout so the
+   game stays legible when a screenshot is shrunk to ~768px wide.
+   System fonts only; no network, no images. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #171310;
+  color: #f5ead6;
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+#app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px 20px 24px;
+}
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.screen { text-align: center; }
+
+.kicker {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #ffb020;
+}
+
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
+
+/* ---- Title screen ---- */
+
+.game-title {
+  margin: 2px 0 0;
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffb020;
+  text-shadow: 0 0 26px rgba(255, 106, 0, 0.55), 0 4px 0 #7a2e00;
+}
+
+.subtitle {
+  margin: 6px 0 14px;
+  font-size: 28px;
+  font-weight: 600;
+  color: #f5ead6;
+}
+
+.howto {
+  margin: 0 auto 16px;
+  padding: 14px 22px 10px;
+  max-width: 640px;
+  background: #221b16;
+  border: 2px solid #4a3a28;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.howto-title {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: #ffb020;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.example { text-align: center; }
+
+.example-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+.example-plus {
+  display: inline-block;
+  margin: 0 10px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #ff6a00;
+}
+
+.example-arrow {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffb020;
+  letter-spacing: 0.1em;
+}
+
+.example-word {
+  display: block;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ffb020;
+  text-shadow: 0 0 18px rgba(255, 176, 32, 0.6);
+}
+
+.example-clue {
+  margin: 6px 0 10px;
+  font-size: 18px;
+  color: #d8c9ae;
+}
+
+.controls {
+  margin: 10px 0 4px;
+  padding-left: 22px;
+  font-size: 18px;
+  color: #f5ead6;
+}
+
+.controls li { margin: 5px 0; }
+
+.big-btn {
+  display: inline-block;
+  padding: 16px 42px;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #1a1208;
+  background: linear-gradient(180deg, #ffb020, #ff6a00);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #7a2e00, 0 0 24px rgba(255, 106, 0, 0.35);
+}
+
+.big-btn:hover { filter: brightness(1.08); }
+.big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a2e00; }
+
+.best-line {
+  margin-top: 10px;
+  font-size: 17px;
+  color: #d8c9ae;
+}
+
+/* ---- Play screen ---- */
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.hud b { color: #ffb020; }
+
+.mute-btn {
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f5ead6;
+  background: #2c241d;
+  border: 2px solid #4a3a28;
+  border-radius: 8px;
+}
+
+.timer {
+  position: relative;
+  height: 26px;
+  margin-bottom: 14px;
+  background: #2c241d;
+  border: 2px solid #4a3a28;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ffb020, #ff6a00);
+  transition: width 0.2s linear;
+}
+
+.timer-fill.low { background: linear-gradient(90deg, #ff3b30, #ff6a00); }
+
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.clue-card {
+  margin: 0 auto 18px;
+  padding: 14px 20px 16px;
+  max-width: 640px;
+  background: #221b16;
+  border: 2px solid #ffb020;
+  border-radius: 14px;
+}
+
+.clue-label {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: #ffb020;
+}
+
+.clue {
+  margin: 6px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.rows { margin: 6px 0 4px; }
+
+.word-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+}
+
+.word-row.active { border-color: #ffb020; background: rgba(255, 176, 32, 0.06); }
+
+.word-label {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #1a1208;
+  background: #ffb020;
+  border-radius: 50%;
+}
+
+.tiles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tile {
+  width: 52px;
+  height: 56px;
+  padding: 0;
+  font-size: 30px;
+  font-weight: 900;
+  color: #e8e2d6;
+  background: #3a3f45;
+  border: 2px solid #565d66;
+  border-bottom-width: 4px;
+  border-radius: 8px;
+}
+
+.tile.kept {
+  color: #1a1208;
+  background: linear-gradient(180deg, #ffc94d, #ffb020);
+  border-color: #ff8c1a;
+  box-shadow: 0 0 14px rgba(255, 176, 32, 0.45);
+}
+
+.tile.dropped {
+  opacity: 0.38;
+  background: #26292e;
+}
+
+.word-name {
+  min-width: 92px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #a99a80;
+  text-align: left;
+}
+
+.seam {
+  width: 6px;
+  height: 64px;
+  margin: 0 3px;
+  background: linear-gradient(180deg, #ffb020, #ff6a00);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(255, 106, 0, 0.9);
+}
+
+.preview {
+  margin: 10px 0 14px;
+  font-size: 26px;
+  font-weight: 600;
+  color: #d8c9ae;
+}
+
+.preview-word {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #ffb020;
+}
+
+.forge-btn { margin-bottom: 12px; }
+
+.feedback {
+  min-height: 30px;
+  margin: 4px 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.feedback.bad { color: #ff9d7a; }
+
+.hint {
+  min-height: 26px;
+  margin: 2px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffb020;
+}
+
+/* ---- Forged screen ---- */
+
+.forged-screen { position: relative; }
+
+.sparks {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: 150px;
+  margin: 0 auto;
+}
+
+.forged-screen .kicker { font-size: 20px; }
+
+.fused {
+  margin: 0;
+  font-size: 88px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #f5ead6;
+}
+
+.fused-glow {
+  color: #ffb020;
+  text-shadow:
+    0 0 18px rgba(255, 176, 32, 0.9),
+    0 0 46px rgba(255, 106, 0, 0.7),
+    0 4px 0 #7a2e00;
+}
+
+.fused-sub {
+  margin: 8px 0 6px;
+  font-size: 22px;
+  color: #d8c9ae;
+}
+
+.points {
+  margin: 10px 0 4px;
+  font-size: 34px;
+  font-weight: 900;
+  color: #ffb020;
+}
+
+.points-breakdown {
+  margin: 0 0 20px;
+  font-size: 19px;
+  color: #d8c9ae;
+}
+
+.timed-out .fused { color: #d8c9ae; }
+
+/* ---- End screen ---- */
+
+.end-title {
+  margin: 2px 0 4px;
+  font-size: 40px;
+  font-weight: 900;
+  color: #ffb020;
+}
+
+.total-score {
+  margin: 4px 0;
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.best-splice {
+  margin: 4px 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffb020;
+}
+
+.results-table {
+  margin: 0 auto 14px;
+  border-collapse: collapse;
+  font-size: 20px;
+  text-align: left;
+}
+
+.results-table th,
+.results-table td {
+  padding: 6px 14px;
+  border-bottom: 1px solid #4a3a28;
+}
+
+.results-table th {
+  color: #ffb020;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 16px;
+}
+
+.result-word { font-weight: 900; letter-spacing: 0.06em; }
+.result-clue { color: #d8c9ae; }
+
+@media (max-width: 640px) {
+  .game-title { font-size: 64px; }
+  .fused { font-size: 56px; }
+  .tile { width: 42px; height: 48px; font-size: 25px; }
+  .clue { font-size: 26px; }
+  .word-name { display: none; }
+}
