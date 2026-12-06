@@ -17,14 +17,26 @@ html, body {
   line-height: 1.45;
 }
 
+/* The game is laid out for a 720px viewport: on a wide viewport at
+   least that tall the page never scrolls, so a screenshot can never
+   catch a scrollbar. The gate is on width as well as height: a phone
+   viewport is tall (>=700px) but narrow, so its title and end screens
+   run taller than the viewport — without scrolling the START / PLAY
+   AGAIN buttons are unreachable. Narrow viewports keep scrolling. */
+@media (min-height: 700px) and (min-width: 641px) {
+  html, body { overflow: hidden; }
+}
+
 #app {
-  max-width: 860px;
+  max-width: 1020px;
   margin: 0 auto;
-  padding: 12px 20px 24px;
+  padding: 6px 20px 4px;
 }
 
 #status {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -48,9 +60,36 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 
 /* ---- Title screen ---- */
 
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.pitch {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #f5ead6;
+}
+
+.scoring-line {
+  margin: 8px 0 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f5ead6;
+}
+
+.teaser {
+  margin: 2px 0 10px;
+  font-size: 19px;
+  color: #d8c9ae;
+}
+
 .game-title {
   margin: 2px 0 0;
-  font-size: 88px;
+  font-size: 70px;
   line-height: 1;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -59,16 +98,16 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 }
 
 .subtitle {
-  margin: 6px 0 14px;
-  font-size: 28px;
+  margin: 4px 0 4px;
+  font-size: 24px;
   font-weight: 600;
   color: #f5ead6;
 }
 
 .howto {
-  margin: 0 auto 16px;
-  padding: 14px 22px 10px;
-  max-width: 640px;
+  margin: 0 auto 4px;
+  padding: 8px 22px 6px;
+  max-width: 760px;
   background: #221b16;
   border: 2px solid #4a3a28;
   border-radius: 14px;
@@ -76,15 +115,15 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 }
 
 .howto-title {
-  margin: 0 0 10px;
-  font-size: 22px;
+  margin: 0 0 8px;
+  font-size: 20px;
   color: #ffb020;
   text-align: center;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.example { text-align: center; }
+.example { text-align: center; --tile: 40px; }
 
 .example-row {
   display: inline-flex;
@@ -112,7 +151,7 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 
 .example-word {
   display: block;
-  font-size: 40px;
+  font-size: 34px;
   font-weight: 900;
   letter-spacing: 0.14em;
   color: #ffb020;
@@ -120,23 +159,30 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 }
 
 .example-clue {
-  margin: 6px 0 10px;
-  font-size: 18px;
+  margin: 4px 0 6px;
+  font-size: 17px;
   color: #d8c9ae;
 }
 
+.self-weld {
+  margin: 2px 0 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffb020;
+}
+
 .controls {
-  margin: 10px 0 4px;
+  margin: 8px 0 4px;
   padding-left: 22px;
-  font-size: 18px;
+  font-size: 17px;
   color: #f5ead6;
 }
 
-.controls li { margin: 5px 0; }
+.controls li { margin: 3px 0; }
 
 .big-btn {
   display: inline-block;
-  padding: 16px 42px;
+  padding: 13px 42px;
   font-size: 26px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -151,7 +197,7 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a2e00; }
 
 .best-line {
-  margin-top: 10px;
+  margin-top: 6px;
   font-size: 17px;
   color: #d8c9ae;
 }
@@ -162,13 +208,34 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   font-size: 21px;
   font-weight: 600;
 }
 
 .hud b { color: #ffb020; }
+
+.hud-score, .hud-round { white-space: nowrap; }
+
+.hud-streak {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffb020;
+  white-space: nowrap;
+}
+
+.help-btn {
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffb020;
+  background: #2c241d;
+  border: 2px solid #4a3a28;
+  border-radius: 8px;
+}
 
 .mute-btn {
   padding: 8px 14px;
@@ -178,12 +245,13 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   background: #2c241d;
   border: 2px solid #4a3a28;
   border-radius: 8px;
+  white-space: nowrap;
 }
 
 .timer {
   position: relative;
   height: 26px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   background: #2c241d;
   border: 2px solid #4a3a28;
   border-radius: 13px;
@@ -201,19 +269,20 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 
 .timer-text {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 12px;
   font-size: 16px;
   font-weight: 800;
   color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
 }
 
 .clue-card {
-  margin: 0 auto 18px;
-  padding: 14px 20px 16px;
+  margin: 0 auto 10px;
+  padding: 10px 16px 12px;
   max-width: 640px;
   background: #221b16;
   border: 2px solid #ffb020;
@@ -228,10 +297,25 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 }
 
 .clue {
-  margin: 6px 0 0;
-  font-size: 32px;
+  margin: 4px 0 0;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.25;
+}
+
+.target-length {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #ffb020;
+}
+
+.coach {
+  min-height: 22px;
+  margin: 0 0 4px;
+  font-size: 19px;
+  color: #d8c9ae;
 }
 
 .rows { margin: 6px 0 4px; }
@@ -241,13 +325,15 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin: 12px 0;
-  padding: 8px 10px;
+  margin: 8px 0;
+  padding: 6px 10px;
   border-radius: 12px;
   border: 2px solid transparent;
 }
 
 .word-row.active { border-color: #ffb020; background: rgba(255, 176, 32, 0.06); }
+
+.word-row:not(.active) { opacity: 0.72; }
 
 .word-label {
   width: 34px;
@@ -266,16 +352,16 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 .tiles {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: var(--tile-gap, 5px);
+  flex-wrap: nowrap;
   justify-content: center;
 }
 
 .tile {
-  width: 52px;
-  height: 56px;
+  width: var(--tile, 52px);
+  height: calc(var(--tile, 52px) + 4px);
   padding: 0;
-  font-size: 30px;
+  font-size: calc(var(--tile, 52px) * 0.58);
   font-weight: 900;
   color: #e8e2d6;
   background: #3a3f45;
@@ -283,6 +369,8 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   border-bottom-width: 4px;
   border-radius: 8px;
 }
+
+.tile:hover { border-color: #ffb020; }
 
 .tile.kept {
   color: #1a1208;
@@ -296,56 +384,122 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   background: #26292e;
 }
 
-.word-name {
-  min-width: 92px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #a99a80;
-  text-align: left;
-}
-
 .seam {
   width: 6px;
-  height: 64px;
+  height: calc(var(--tile, 52px) + 12px);
   margin: 0 3px;
   background: linear-gradient(180deg, #ffb020, #ff6a00);
   border-radius: 3px;
   box-shadow: 0 0 12px rgba(255, 106, 0, 0.9);
 }
 
-.preview {
-  margin: 10px 0 14px;
-  font-size: 26px;
-  font-weight: 600;
+.legend {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: #a99a80;
+}
+
+.forge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 6px 0 0;
+}
+
+.skip-btn {
+  padding: 10px 18px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   color: #d8c9ae;
+  background: transparent;
+  border: 2px solid #4a3a28;
+  border-radius: 10px;
 }
 
-.preview-word {
-  font-size: 32px;
+.skip-btn:hover { border-color: #ffb020; color: #ffb020; }
+
+.letter-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  min-height: 34px;
+  margin: 2px 0;
+}
+
+.lf-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 34px;
+  font-size: 20px;
   font-weight: 900;
-  letter-spacing: 0.1em;
-  color: #ffb020;
+  border-radius: 6px;
 }
 
-.forge-btn { margin-bottom: 12px; }
+.lf-hit { background: #388e3c; color: #fff; }
+.lf-near { background: #ffb020; color: #1a1208; }
+.lf-miss { background: #3a3f45; color: #9aa0a8; }
+
+.forge-btn { margin-bottom: 0; }
 
 .feedback {
-  min-height: 30px;
+  min-height: 56px;
   margin: 4px 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
 }
 
 .feedback.bad { color: #ff9d7a; }
 
+.feedback.wrong { color: #ff9d7a; }
+
+.feedback.near { color: #ffb020; }
+
 .hint {
-  min-height: 26px;
+  min-height: 24px;
   margin: 2px 0;
   font-size: 20px;
   font-weight: 700;
-  color: #ffb020;
+  color: #4dd0a6;
 }
+
+.history {
+  min-height: 20px;
+  margin: 2px 0;
+  font-size: 16px;
+  color: #a99a80;
+}
+
+/* ---- Help overlay (pauses the round) ---- */
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 10;
+}
+
+.help-overlay.hidden { display: none; }
+
+.help-card {
+  max-width: 640px;
+  width: 100%;
+  padding: 20px 24px;
+  background: #221b16;
+  border: 2px solid #ffb020;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.help-card .resume-btn { margin-top: 12px; }
 
 /* ---- Forged screen ---- */
 
@@ -355,15 +509,22 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   display: block;
   width: 100%;
   max-width: 860px;
-  height: 150px;
+  height: 180px;
   margin: 0 auto;
 }
 
 .forged-screen .kicker { font-size: 20px; }
 
+.round-total {
+  margin: 4px 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #d8c9ae;
+}
+
 .fused {
   margin: 0;
-  font-size: 88px;
+  font-size: clamp(38px, 7vw, 88px);
   line-height: 1.05;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -391,46 +552,155 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
   color: #ffb020;
 }
 
+.first-try-stamp {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #4dd0a6;
+}
+
 .points-breakdown {
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   font-size: 19px;
   color: #d8c9ae;
 }
 
+.closest-try {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffb020;
+}
+
 .timed-out .fused { color: #d8c9ae; }
+
+.also-line {
+  margin: 4px 0 2px;
+  font-size: 19px;
+  color: #d8c9ae;
+}
+
+.weld-space {
+  margin: 2px 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffb020;
+}
 
 /* ---- End screen ---- */
 
 .end-title {
-  margin: 2px 0 4px;
-  font-size: 40px;
+  margin: 0 0 2px;
+  font-size: 32px;
   font-weight: 900;
   color: #ffb020;
 }
 
+.rank-title {
+  margin: 0 0 2px;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ff6a00;
+}
+
+.next-rank {
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #d8c9ae;
+}
+
 .total-score {
-  margin: 4px 0;
-  font-size: 30px;
+  margin: 2px 0;
+  font-size: 40px;
   font-weight: 900;
 }
 
+.new-best {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #4caf50;
+}
+
+.share-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px auto;
+  padding: 8px 14px;
+  max-width: 640px;
+  background: #221b16;
+  border: 2px solid #4a3a28;
+  border-radius: 14px;
+}
+
+.share-grid {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+.share-text {
+  flex: 1;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f5ead6;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.copy-btn {
+  flex: none;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffb020;
+  background: #2c241d;
+  border: 2px solid #ffb020;
+  border-radius: 8px;
+}
+
+.share-legend {
+  margin: 2px 0 4px;
+  font-size: 15px;
+  color: #a99a80;
+}
+
+.badges {
+  margin: 2px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffb020;
+}
+
+.collection {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  color: #d8c9ae;
+}
+
 .best-splice {
-  margin: 4px 0 10px;
-  font-size: 22px;
+  margin: 2px 0 4px;
+  font-size: 21px;
   font-weight: 700;
   color: #ffb020;
 }
 
 .results-table {
-  margin: 0 auto 14px;
+  margin: 0 auto 10px;
   border-collapse: collapse;
-  font-size: 20px;
+  font-size: 17px;
   text-align: left;
 }
 
 .results-table th,
 .results-table td {
-  padding: 6px 14px;
+  padding: 3px 12px;
   border-bottom: 1px solid #4a3a28;
 }
 
@@ -444,10 +714,57 @@ button:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
 .result-word { font-weight: 900; letter-spacing: 0.06em; }
 .result-clue { color: #d8c9ae; }
 
+.failed-row td { color: #8a7f6c; }
+.failed-row .result-word { color: #ff9d7a; }
+
+.best-row td { background: rgba(255, 176, 32, 0.12); }
+.best-row .result-word { color: #ffb020; }
+
+.end-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 4px 0 0;
+}
+
 @media (max-width: 640px) {
   .game-title { font-size: 64px; }
-  .fused { font-size: 56px; }
-  .tile { width: 42px; height: 48px; font-size: 25px; }
+  .fused { font-size: clamp(30px, 9vw, 56px); }
   .clue { font-size: 26px; }
-  .word-name { display: none; }
+  .word-label { width: 26px; height: 26px; flex-basis: 26px; font-size: 16px; }
+  .word-row { gap: 8px; padding: 6px; }
+  .tiles { gap: 3px; }
+  .letter-feedback { gap: 4px; }
+  .lf-tile { width: 24px; height: 26px; font-size: 15px; }
+  .example { --tile: 28px; }
+  .hud { font-size: 17px; gap: 8px; flex-wrap: wrap; }
+  .hud-streak { display: none; }
+  .help-btn { padding: 6px 10px; }
+  .mute-btn { font-size: 14px; padding: 6px 10px; }
+  .share-card { flex-direction: column; align-items: stretch; gap: 8px; }
+  .share-grid { text-align: center; }
+  .share-text { white-space: normal; text-align: center; }
+  .copy-btn { width: 100%; }
+  .results-table th:nth-child(2),
+  .results-table td:nth-child(2) { display: none; }
+  /* The results table's min-content width is 370px at the base 17px /
+     12px padding — wider than a 360px phone's 345px layout width
+     (and far wider than 320px), so the end screen scrolled sideways.
+     The narrow rules (15px type, 14px headers, 3px 4px cells) bring the
+     table's min-content to 273px — but #app's 20px side padding leaves
+     only a 265px content box at 320px (305 − 40), narrower than the
+     table, so #app's side padding is narrowed to 12px as well, giving
+     a 281px box. The table then renders 281px at 320px, 321px at 360px
+     and 351px at 390px, exactly filling the box; docW equals clientW on
+     all four screens at 390/360/320. The table's min-content (273px)
+     sits 8px under the 281px box, so there is headroom against future
+     growth — but the rendered width has zero margin at 320px, so keep
+     the 320px measurement in the regression (tests/smoke.mjs checks
+     docW == clientW on all four screens at 320×568). */
+  #app { padding: 6px 12px 4px; }
+  .results-table { font-size: 15px; }
+  .results-table th { font-size: 14px; }
+  .results-table th,
+  .results-table td { padding: 3px 4px; }
 }
