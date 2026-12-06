@@ -8,19 +8,25 @@ import assert from 'node:assert/strict';
 import { WORD_PAIRS } from '../game/src/words.js';
 import {
   checkForge,
+  cutDirection,
   forgeFeedback,
   forgedWord,
   hintFor,
+  letterFeedback,
+  nextRank,
   pickRounds,
+  rankFor,
+  roundSecondsFor,
   scoreRound,
+  shareGrid,
 } from '../game/src/forge.js';
 
 describe('word data', () => {
-  it('has 23 hand-curated pairs across three tiers', () => {
-    assert.equal(WORD_PAIRS.length, 23);
+  it('has 35 hand-curated pairs across three tiers', () => {
+    assert.equal(WORD_PAIRS.length, 35);
     const tiers = { easy: 0, medium: 0, hard: 0 };
     for (const pair of WORD_PAIRS) tiers[pair.tier] += 1;
-    assert.deepEqual(tiers, { easy: 5, medium: 8, hard: 10 });
+    assert.deepEqual(tiers, { easy: 9, medium: 15, hard: 11 });
   });
 
   it('every pair welds to its target at its stated cuts', () => {
@@ -44,7 +50,7 @@ describe('word data', () => {
         assert.equal(checkForge(pair, entry.cutA, entry.cutB).verdict, 'also-real');
       }
     }
-    assert.equal(total, 44, `expected 44 near-miss words, got ${total}`);
+    assert.equal(total, 68, `expected 68 near-miss words, got ${total}`);
   });
 
   it('alsoReal is exactly the verified near-miss set, checked over all cut combos', () => {
@@ -63,13 +69,27 @@ describe('word data', () => {
         { word: 'BUNCH', cutA: 1, cutB: 4 },
         { word: 'BREACH', cutA: 4, cutB: 2 },
       ],
-      MOTEL: [{ word: 'MOL', cutA: 2, cutB: 1 }],
+      MOTEL: [
+        { word: 'MEL', cutA: 1, cutB: 2 },
+        { word: 'MOL', cutA: 2, cutB: 1 },
+      ],
       SPORK: [{ word: 'SPOOK', cutA: 4, cutB: 1 }],
       FANZINE: [
         { word: 'FINE', cutA: 1, cutB: 3 },
         { word: 'FAE', cutA: 2, cutB: 1 },
         { word: 'FANE', cutA: 3, cutB: 1 },
       ],
+      EMAIL: [
+        { word: 'EL', cutA: 1, cutB: 1 },
+        { word: 'ELL', cutA: 2, cutB: 1 },
+      ],
+      BOATEL: [
+        { word: 'BEL', cutA: 1, cutB: 2 },
+        { word: 'BOL', cutA: 2, cutB: 1 },
+        { word: 'BOTEL', cutA: 2, cutB: 3 },
+      ],
+      GINORMOUS: [{ word: 'GIANTS', cutA: 5, cutB: 1 }],
+      LIGER: [],
       CHILLAX: [{ word: 'CHILAX', cutA: 4, cutB: 2 }],
       STAYCATION: [
         { word: 'STATION', cutA: 3, cutB: 4 },
@@ -95,13 +115,27 @@ describe('word data', () => {
         { word: 'EON', cutA: 1, cutB: 2 },
         { word: 'EN', cutA: 1, cutB: 1 },
       ],
+      FRENEMY: [{ word: 'FRY', cutA: 2, cutB: 1 }],
+      TRAVELOGUE: [
+        { word: 'TE', cutA: 1, cutB: 1 },
+        { word: 'TRUE', cutA: 2, cutB: 2 },
+        { word: 'TRIALOGUE', cutA: 2, cutB: 7 },
+        { word: 'TRAVE', cutA: 4, cutB: 1 },
+      ],
+      WEBCAST: [
+        { word: 'WET', cutA: 2, cutB: 1 },
+        { word: 'WEST', cutA: 2, cutB: 2 },
+      ],
+      BROGRAMMER: [{ word: 'BRR', cutA: 2, cutB: 1 }],
       MOCKUMENTARY: [
         { word: 'MY', cutA: 1, cutB: 1 },
         { word: 'MOMENTARY', cutA: 2, cutB: 7 },
       ],
+      GLAMPING: [{ word: 'GLAMOURING', cutA: 7, cutB: 3 }],
       EDUTAINMENT: [{ word: 'ENTERTAINMENT', cutA: 1, cutB: 12 }],
       DOCUDRAMA: [
         { word: 'DA', cutA: 1, cutB: 1 },
+        { word: 'DORAMA', cutA: 2, cutB: 4 },
         { word: 'DRAMA', cutA: 1, cutB: 4 },
       ],
       INFOMERCIAL: [
@@ -114,6 +148,7 @@ describe('word data', () => {
       ],
       ANIMATRONICS: [
         { word: 'AS', cutA: 1, cutB: 1 },
+        { word: 'ANIS', cutA: 3, cutB: 1 },
         { word: 'ANIONICS', cutA: 3, cutB: 5 },
         { word: 'ANIMAS', cutA: 5, cutB: 1 },
         { word: 'ANIMATICS', cutA: 6, cutB: 3 },
@@ -130,6 +165,18 @@ describe('word data', () => {
         { word: 'SPLISH', cutA: 2, cutB: 4 },
         { word: 'SPANISH', cutA: 4, cutB: 3 },
       ],
+      AFFLUENZA: [],
+      NETIQUETTE: [
+        { word: 'NEE', cutA: 2, cutB: 1 },
+        { word: 'NETE', cutA: 2, cutB: 2 },
+      ],
+      TELETHON: [
+        { word: 'TON', cutA: 1, cutB: 2 },
+        { word: 'THON', cutA: 1, cutB: 3 },
+        { word: 'TEN', cutA: 2, cutB: 1 },
+        { word: 'TELEVISION', cutA: 8, cutB: 2 },
+      ],
+      ZONKEY: [],
     };
     for (const pair of WORD_PAIRS) {
       const want = expected[pair.target] ?? [];
@@ -183,26 +230,150 @@ describe('word data', () => {
 });
 
 describe('scoring', () => {
-  it('100 base + 4 per second left + 5 per letter + 50 first-try bonus', () => {
-    assert.equal(scoreRound(10, 4, true), 210);
-    assert.equal(scoreRound(10, 4, false), 160);
+  it('100 base + 2 per second left + 5 per letter + growing first-try bonus + hidden-word bonus', () => {
+    assert.equal(scoreRound(10, 4, true), 240);
+    assert.equal(scoreRound(10, 4, false), 140);
     assert.equal(scoreRound(0, 4, false), 120);
     assert.equal(scoreRound(25, 9, true), 295);
-    assert.equal(scoreRound(14, 4, true), 100 + 56 + 20 + 50);
+    assert.equal(scoreRound(14, 4, true), 100 + 28 + 20 + 100);
+    // The first-try bonus grows with the first-try welds already banked
+    // this game (100 + 25 per earlier first-try weld), and it counts
+    // first-try welds, not a consecutive streak: a miss mid-game costs
+    // only that round's bonus, never the bonus later rounds had earned.
+    assert.equal(scoreRound(10, 4, true, 0), 240);
+    assert.equal(scoreRound(10, 4, true, 1), 265);
+    assert.equal(scoreRound(10, 4, true, 2), 290);
+    assert.equal(scoreRound(10, 4, true, 3), 315);
+    // A hidden word found this round pays +10.
+    assert.equal(scoreRound(10, 4, true, 0, 10), 250);
+    // A slow first-try weld beats a fast second-try weld: accuracy first.
+    assert.ok(scoreRound(5, 9, true) > scoreRound(23, 9, false));
   });
 
-  it('the hint names the target first letter', () => {
-    assert.equal(hintFor(WORD_PAIRS[0]), 'Hint: the word starts with "S".');
+  it('hints are graded ranges, earned by failing, never the exact cut', () => {
+    const pair = WORD_PAIRS[0]; // SMOG: SMOKE + FOG, cuts 3 and 1.
+    assert.equal(hintFor(pair, 0), '');
+    assert.equal(hintFor(pair, 1), '');
+    assert.equal(hintFor(pair, 2), 'Hint: the A cut is between 2 and 4 letters of SMOKE.');
+    assert.equal(hintFor(pair, 3), 'Hint: the B cut is between 1 and 2 letters of FOG.');
+    assert.equal(
+      hintFor(pair, 4),
+      'Hint: the A cut is between 2 and 4 letters of SMOKE, and the B cut is between 1 and 2 letters of FOG.',
+    );
+    // No hint ever names the exact cut.
+    for (const pair of WORD_PAIRS) {
+      for (let fails = 2; fails <= 5; fails += 1) {
+        const hint = hintFor(pair, fails);
+        assert.ok(!hint.includes(`keep ${pair.cutA} letter`), `${pair.target}: hint must not give the A cut`);
+      }
+    }
   });
 
-  it('failed-forge feedback names the forged word', () => {
+  it('failed-forge feedback names the forged word and the cut distance in total, never the answer', () => {
     const pair = WORD_PAIRS[0];
     const bad = checkForge(pair, 1, 1);
     assert.equal(bad.verdict, 'not-a-word');
     assert.match(forgeFeedback(bad, pair, 1), /"SG" is not a word/);
+    assert.match(forgeFeedback(bad, pair, 1), /2 cuts away/);
+    assert.ok(!forgeFeedback(bad, pair, 1).includes('too far'), 'feedback must not give per-side distances');
     const near = checkForge(pair, 1, 2);
     assert.equal(near.verdict, 'also-real');
     assert.match(forgeFeedback(near, pair, 1), /"SOG" is a real word/);
+    assert.match(forgeFeedback(near, pair, 1), /3 cuts away/);
+    // One cut away is the only exact distance, and it is exact by one step.
+    const chillax = WORD_PAIRS.find((entry) => entry.target === 'CHILLAX');
+    const oneAway = checkForge(chillax, 4, 2);
+    assert.equal(oneAway.verdict, 'also-real');
+    assert.match(forgeFeedback(oneAway, chillax, 1), /One cut away!/);
+    // STATION is three cuts away from STAYCATION, not one.
+    const staycation = WORD_PAIRS.find((entry) => entry.target === 'STAYCATION');
+    assert.match(forgeFeedback(checkForge(staycation, 3, 4), staycation, 1), /3 cuts away/);
+  });
+
+  it('cut direction reports each side separately', () => {
+    const pair = WORD_PAIRS[0];
+    const off = cutDirection(checkForge(pair, 1, 2), pair);
+    assert.equal(off.dA, -2);
+    assert.equal(off.dB, 1);
+    assert.equal(off.offBy, 3);
+    const exact = cutDirection(checkForge(pair, 3, 1), pair);
+    assert.equal(exact.offBy, 0);
+  });
+});
+
+describe('letter feedback', () => {
+  it('marks hits, near misses and misses like Wordle, anchored at both ends', () => {
+    const smog = WORD_PAIRS[0]; // SMOKE + FOG, cuts 3 and 1.
+    // SOG is S + OG: the S is the right start and the G is the right
+    // ending by its own end's anchor, but the O overhangs the target's
+    // one-letter suffix — it is in the word, just not at that spot.
+    assert.deepEqual(
+      letterFeedback('SOG', smog, 1, 2).map((tile) => tile.kind),
+      ['hit', 'near', 'hit'],
+    );
+    assert.deepEqual(
+      letterFeedback('XYZ', smog, 1, 1).map((tile) => tile.kind),
+      ['miss', 'miss', 'miss'],
+    );
+    // STATION is STA + TION against STAYCATION (STAY + CATION): the
+    // prefix is the right start and the suffix is the right ending, so
+    // every letter is a hit — the word is one cut away, not misplaced.
+    const staycation = WORD_PAIRS.find((entry) => entry.target === 'STAYCATION');
+    assert.deepEqual(
+      letterFeedback('STATION', staycation, 3, 4).map((tile) => tile.kind),
+      ['hit', 'hit', 'hit', 'hit', 'hit', 'hit', 'hit'],
+    );
+  });
+
+  it('credits a repeated letter only as many times as the target holds it', () => {
+    const smog = WORD_PAIRS[0];
+    // SMOOG is SMO + OG: the target holds one O, so the first O (in the
+    // prefix, at its anchored spot) is a hit and the second O is a miss.
+    assert.deepEqual(
+      letterFeedback('SMOOG', smog, 3, 2).map((tile) => tile.kind),
+      ['hit', 'hit', 'hit', 'miss', 'hit'],
+    );
+  });
+});
+
+describe('rank and share', () => {
+  it('ranks a finished game by total score', () => {
+    assert.equal(rankFor(1850), 'GRAND SPLICER');
+    assert.equal(rankFor(1849), 'MASTER WELDER');
+    assert.equal(rankFor(1600), 'MASTER WELDER');
+    assert.equal(rankFor(1300), 'MASTER WELDER');
+    assert.equal(rankFor(1000), 'JOURNEYMAN WELDER');
+    assert.equal(rankFor(700), 'APPRENTICE WELDER');
+    assert.equal(rankFor(0), 'NOVICE SPARK');
+  });
+
+  it('names the next rank and the points still needed', () => {
+    assert.deepEqual(nextRank(1387), { name: 'GRAND SPLICER', points: 463 });
+    assert.deepEqual(nextRank(0), { name: 'APPRENTICE WELDER', points: 700 });
+    assert.equal(nextRank(1900), null);
+  });
+
+  it('builds a six-symbol share grid in the forge\'s own symbols', () => {
+    const results = [
+      { firstTry: true, timedOut: false },
+      { firstTry: false, timedOut: false },
+      { timedOut: true },
+      { firstTry: true, timedOut: false },
+      { firstTry: true, timedOut: false },
+      { firstTry: false, timedOut: false },
+    ];
+    const share = shareGrid(results, 1312);
+    assert.equal(share.row, '⚒️🔥💨⚒️⚒️🔥');
+    assert.equal(
+      share.text,
+      'SPLICE — 1312 points · MASTER WELDER\n⚒️🔥💨⚒️⚒️🔥\nhttps://github.com/xuqian193/splice-word-game-20261202',
+    );
+  });
+
+  it('gives the first round 40 seconds and the rest 25', () => {
+    assert.equal(roundSecondsFor(0), 40);
+    assert.equal(roundSecondsFor(1), 25);
+    assert.equal(roundSecondsFor(5), 25);
   });
 });
 
@@ -215,6 +386,13 @@ describe('round picking', () => {
       for (const pair of rounds) tiers[pair.tier] += 1;
       assert.deepEqual(tiers, { easy: 2, medium: 2, hard: 2 });
       assert.equal(new Set(rounds).size, 6, 'no pair twice in one game');
+    }
+  });
+
+  it('the first round is always the tutorial weld, SMOG', () => {
+    for (const seed of [1, 7, 42, 20261202]) {
+      const rounds = pickRounds(WORD_PAIRS, seed);
+      assert.equal(rounds[0].target, 'SMOG', `seed ${seed}: round 1 must be SMOG`);
     }
   });
 
