@@ -71,6 +71,17 @@ export function createAudio() {
     tick() {
       tone(1400, 0.05, 'square', 0.06);
     },
+    /** Rising two-tone when a game starts. */
+    start() {
+      tone(392, 0.12, 'sine', 0.12);
+      tone(587, 0.2, 'sine', 0.12, 0.1);
+    },
+    /** Little fanfare when the game ends. */
+    end() {
+      tone(523, 0.14, 'sine', 0.12);
+      tone(659, 0.14, 'sine', 0.12, 0.12);
+      tone(784, 0.28, 'sine', 0.14, 0.24);
+    },
     /** Metallic clang when the player forges. */
     clang() {
       tone(220, 0.28, 'triangle', 0.16, 0, 110);
